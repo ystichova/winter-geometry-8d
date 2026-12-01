@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зимова геометрія — 8-Д</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#07182e,#204e78);color:white;font:17px/1.65 system-ui,sans-serif;min-height:100vh}
+header{text-align:center;padding:35px 15px}
+h1{font-size:clamp(32px,6vw,56px);margin:8px 0}
+h2,h3,p,label{color:white}
+main{max-width:960px;margin:auto;padding:20px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px;background:#0a203b}
+button{background:#d8efff;color:#123553;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:bold;cursor:pointer}
+button:hover{background:#fff}
+button:disabled{opacity:.4;cursor:default}
+.card{background:#153754;border:1px solid #668eaf;padding:24px;border-radius:18px;margin:18px 0}
+.formula{background:#081e37;padding:18px;text-align:center;border-radius:12px;font-size:23px;border:1px solid #91c9ef}
+input,textarea,select{background:#091f39;color:white;border:1px solid #83a9c6;border-radius:9px;padding:12px;font:inherit;width:100%;margin:8px 0}
+input::placeholder,textarea::placeholder{color:#c0d8eb}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#94e4ff}
+.option{display:flex;align-items:center;gap:12px;background:#0b2844;padding:12px;margin:9px 0;border:1px solid #7194ae;border-radius:10px;cursor:pointer}
+.option:has(input:checked){background:#31658b}
+svg{display:block;width:100%;max-height:230px;margin:20px auto}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.stat{background:#ffffff18;border:1px solid #ffffff40;padding:15px 25px;border-radius:12px}
+#status{position:sticky;top:0;z-index:20;background:#081b32;padding:14px;text-align:center;border-bottom:1px solid #80b6d8}
+#clock{font-size:32px;font-weight:bold;font-variant-numeric:tabular-nums}
+.warning{background:#673821;border:1px solid #ffcf91;padding:15px;border-radius:10px;margin:10px 0}
+.snow{position:fixed;top:-40px;pointer-events:none;z-index:0;animation:fall linear infinite;color:white}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+header,nav,main,footer{position:relative;z-index:1}
+footer{text-align:center;padding:30px;color:#d4edff}
+.track{background:#456781;height:10px;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#96e5ff;transition:width .3s}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;text-align:center;margin:30px 0}
+.place{width:31%;max-width:180px;overflow-wrap:anywhere}
+.stand{display:grid;place-items:center;font-size:45px;font-weight:bold;color:#183653;border-radius:12px 12px 0 0}
+small{color:#d3e8f8}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<header>
+<div>❄ 1 ГРУДНЯ 2026 · 8-Д КЛАС ❄</div>
+<div style="font-size:60px">🏔️</div>
+<h1>Зимова геометрія</h1>
+<p>Математична подорож до вершини знань</p>
+<div class="stats">
+<div class="stat">⏱️ 25 хвилин</div>
+<div class="stat">❄️ 15 завдань</div>
+<div class="stat">🏆 12 балів</div>
+</div>
+</header>
+<nav>
+<button onclick="go('home')">🏠 Головна</button>
+<button onclick="go('theory')">📘 Теорія</button>
+<button onclick="go('game')">✏️ Турнір</button>
+<button onclick="go('rank')">🏆 ТОП-3</button>
+</nav>
+<div id="status" hidden>
+<div>Залишилося часу: <span id="clock">25:00</span></div>
+<div id="penalty">Порушень: 0 · Штраф: 0</div>
+<div id="alert"></div>
+</div>
+<main id="main"></main>
+<footer>❄ Знання зігрівають навіть у найхолодніші дні! ❄</footer>
+<script>
+const $=id=>document.getElementById(id);
+
+for(let i=0;i<65;i++){
+ let s=document.createElement('span');
+ s.className='snow';
+ s.textContent=['❄','❅','❆','·'][i%4];
+ s.style.left=Math.random()*100+'%';
+ s.style.fontSize=10+Math.random()*20+'px';
+ s.style.opacity=.2+Math.random()*.6;
+ s.style.animationDuration=7+Math.random()*13+'s';
+ s.style.animationDelay=-Math.random()*20+'s';
+ $('snow').append(s);
+}
+
+function toggleSnow(){
+ $('snow').hidden=!$('snow').hidden;
+}
+
+const triangle=`<svg viewBox="0 0 320 190">
+<polygon points="160,15 35,160 285,160" fill="#284e70" stroke="white" stroke-width="2"/>
+<path d="M97.5 87.5H222.5" stroke="#8ce7ff" stroke-width="4"/>
+<g fill="white" font-size="15">
+<text x="155" y="13">A</text><text x="20" y="178">B</text><text x="290" y="178">C</text>
+<text x="77" y="85">M</text><text x="228" y="85">N</text>
+</g></svg>`;
+
+const trapezoid=`<svg viewBox="0 0 320 185">
+<polygon points="90,25 230,25 290,155 30,155" fill="#284e70" stroke="white" stroke-width="2"/>
+<path d="M60 90H260" stroke="#8ce7ff" stroke-width="4"/>
+<g fill="white" font-size="15">
+<text x="75" y="20">B</text><text x="235" y="20">C</text>
+<text x="15" y="175">A</text><text x="295" y="175">D</text>
+<text x="40" y="85">M</text><text x="267" y="85">N</text>
+</g></svg>`;
+
+const thales=`<svg viewBox="0 0 320 205">
+<path d="M20 100L290 10M20 100L290 190" stroke="white" stroke-width="2"/>
+<g stroke="#8ce7ff" stroke-width="3">
+<path d="M80 80V120M160 53.33V146.67M240 26.67V173.33"/>
+</g>
+<g fill="white" font-size="14">
+<text x="3" y="105">O</text>
+<text x="67" y="70">A₁</text><text x="147" y="43">A₂</text><text x="227" y="17">A₃</text>
+<text x="67" y="137">B₁</text><text x="147" y="164">B₂</text><text x="227" y="190">B₃</text>
+</g></svg>`;
+
+const t1=`<svg viewBox="0 0 320 190">
+<polygon points="160,15 35,160 285,160" fill="#284e70" stroke="white" stroke-width="2"/>
+<polygon points="97.5,87.5 160,160 222.5,87.5" fill="#396f94" stroke="#8ce7ff" stroke-width="3"/>
+<g fill="white" font-size="15">
+<text x="155" y="13">B</text><text x="20" y="178">A</text><text x="290" y="178">C</text>
+<text x="77" y="85">E</text><text x="228" y="85">F</text><text x="155" y="179">D</text>
+<text x="60" y="52">12</text><text x="244" y="52">16</text><text x="155" y="80">9</text>
+</g></svg>`;
+
+const t3=trapezoid.replace('</svg>',
+'<path d="M90 25L290 155" stroke="white" stroke-dasharray="5 4" stroke-width="2"/><circle cx="190" cy="90" r="4" fill="white"/><g fill="white" font-size="14"><text x="195" y="82">K</text><text x="155" y="20">8</text><text x="150" y="174">12</text></g></svg>');
+
+const qs=[
+{q:'Яке твердження відповідає теоремі Фалеса?',o:['Усі відрізки між паралельними прямими рівні.','Якщо паралельні прямі відтинають рівні відрізки на одній стороні кута, то вони відтинають рівні відрізки й на другій стороні.','Усі сторони трикутника рівні.'],a:['1'],w:1,e:'Рівним відрізкам на одній стороні кута відповідають рівні відрізки на другій.'},
+{q:'Яку властивість має середня лінія трикутника?',o:['Дорівнює третій стороні.','Перпендикулярна до третьої сторони.','Паралельна третій стороні та дорівнює її половині.'],a:['2'],w:1,e:'MN = BC : 2.'},
+{q:'Чому дорівнює середня лінія трапеції?',o:['Півсумі основ.','Сумі основ.','Різниці основ.','Півсумі бічних сторін.'],a:['0'],w:1,e:'MN = (AD + BC) : 2.'},
+{q:'E, F, D — середини AB, BC, AC трикутника ABC. AB = 12 см, BC = 16 см, EF = 9 см. Знайди ED, AC, FD.',img:t1,f:['ED','AC','FD'],a:['8','18','6'],w:1.5,e:'ED = 8 см; AC = 18 см; FD = 6 см.'},
+{q:'Паралельні прямі відтинають рівні відрізки EK і KP. EK = 11 см. Знайди EP.',img:thales.replaceAll('B₁','E').replaceAll('B₂','K').replaceAll('B₃','P'),a:['22'],w:.5,e:'11 + 11 = 22 см.'},
+{q:'Основи трапеції AD = 12 см, BC = 8 см. M і N — середини AB і CD. Діагональ BD перетинає MN у точці K. Знайди MN, MK, NK.',img:t3,f:['MN','MK','NK'],a:['10','6','4'],w:1.5,e:'MN = (12 + 8) : 2 = 10; MK = 6; NK = 4 см.'},
+{q:'Середні лінії трикутника дорівнюють 7, 9 та 11 см. Знайди периметр трикутника.',a:['54'],w:1,e:'2 · (7 + 9 + 11) = 54 см.'},
+{q:'Доповни правило: середня ... трапеції ... її основам і дорівнює їх ...',f:['Перше слово','Друге слово','Третє слово'],a:['лінія','паралельна','півсумі'],w:.75,e:'Лінія, паралельна, півсумі.'},
+{q:'Периметр рівностороннього трикутника 36 см. Знайди середню лінію.',o:['12 см','24 см','6 см','72 см'],a:['2'],w:.5,e:'36 : 3 : 2 = 6 см.'},
+{q:'Основи трапеції дорівнюють 7 і 9 см. Знайди середню лінію.',a:['8'],w:.5,e:'(7 + 9) : 2 = 8 см.'},
+{q:'Які точки сполучає середня лінія трикутника?',o:['Довільні точки сторін.','Вершину та середину сторони.','Середини двох сторін.'],a:['2'],w:.5,e:'Середини двох сторін.'},
+{q:'A₁B₁ ∥ A₂B₂ ∥ A₃B₃. B₁B₂ = B₂B₃ = 9 см. A₁A₃ = 10 см. Знайди A₂A₃.',img:thales,a:['5'],w:.75,e:'10 : 2 = 5 см.'},
+{q:'A₁B₁ ∥ A₂B₂ ∥ A₃B₃. B₁B₂ = B₂B₃ = 8 см. A₁A₂ = 6 см. Знайди A₂A₃.',img:thales,a:['6'],w:.5,e:'A₂A₃ = A₁A₂ = 6 см.'},
+{q:'DK — середня лінія трикутника ABC, паралельна AC. AC = 26 см. Знайди DK.',o:['52 см','13 см','26 см','78 см'],a:['1'],w:.5,e:'26 : 2 = 13 см.'},
+{q:'Сторони трикутника відносяться як 2 : 3 : 3. Периметр трикутника, утвореного середніми лініями, становить 80 см. Знайди найменшу сторону початкового трикутника.',a:['40'],w:.5,e:'80 · 2 = 160; 160 : 8 = 20; 20 · 2 = 40 см.'}
+];
+
+let name='',answers={},notes={},start=0,finished=false,
+ violations=0,penalty=0,elapsed=0,timer,reason='';
+let results=[];
+try{results=JSON.parse(localStorage.getItem('winter8d')||'[]')}catch(e){}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').trim().toLowerCase().replace(/\s*см\.?$/,'');
+const round=n=>Math.round(n*100)/100;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const points=i=>qs[i].a.reduce((s,a,j)=>s+(norm(answers[i+'-'+j])===norm(a)?qs[i].w/qs[i].a.length:0),0);
+const raw=()=>round(qs.reduce((s,q,i)=>s+points(i),0));
+const score=()=>round(Math.max(0,raw()-penalty));
+const actual=(q,i,j)=>q.o?q.o[answers[i+'-'+j]]||'—':answers[i+'-'+j]||'—';
+
+function go(page){
+ if(start&&!finished)return;
+ if(page==='home')$('main').innerHTML=`
+ <div class="card"><h2>❄ Вітаю, 8-Д!</h2>
+ <p>Перший день зими — час нових відкриттів! Кожна розв’язана задача — маленька перемога. Вір у себе!</p>
+ <label>Прізвище та ім’я</label>
+ <input id="student" placeholder="Введи своє ім’я" value="${esc(name)}" oninput="name=this.value" ${finished?'disabled':''}>
+ <p>Клас: 8-Д</p>
+ <button onclick="go('theory')">📘 Повторити теорію</button>
+ </div>
+ <div class="card"><h2>Зимовий турнір</h2>
+ <p>Три теоретичні запитання, дванадцять основних завдань та 25 хвилин на роботу.</p>
+ <button onclick="go('game')">До змагання →</button></div>
+ <button onclick="toggleSnow()">❄ Увімкнути / вимкнути снігопад</button>`;
+
+ if(page==='theory')$('main').innerHTML=`
+ <h2>📘 Зимова школа знань</h2>
+ <p>Теорія без обмеження часу.</p>
+ <div class="card"><h2>01. Крижаний міст</h2>
+ <h3>Теорема Фалеса</h3>${thales}
+ <p>Якщо паралельні прямі відтинають на одній стороні кута рівні відрізки, то вони відтинають рівні відрізки й на другій стороні.</p>
+ <div class="formula">A₁A₂ = A₂A₃ ⇒ B₁B₂ = B₂B₃</div>
+ <h3>Розв’язаний приклад</h3>
+ <p>B₁B₃ = 24 см, A₁A₂ = A₂A₃.<br>
+ B₁B₂ = B₂B₃ = 24 : 2 = <b>12 см.</b></p></div>
+ <div class="card"><h2>02. Засніжені вершини</h2>
+ <h3>Середня лінія трикутника</h3>${triangle}
+ <p>Сполучає середини двох сторін трикутника, паралельна третій стороні та дорівнює її половині.</p>
+ <div class="formula">MN ∥ BC<br>MN = BC : 2</div>
+ <h3>Приклад 1</h3><p>BC = 14 см.<br>MN = 14 : 2 = <b>7 см.</b></p>
+ <h3>Приклад 2</h3><p>MN = 11 см.<br>BC = 11 · 2 = <b>22 см.</b></p>
+ <p>Периметр трикутника, утвореного середніми лініями, удвічі менший за периметр початкового трикутника.</p></div>
+ <div class="card"><h2>03. Зимова долина</h2>
+ <h3>Середня лінія трапеції</h3>${trapezoid}
+ <p>Сполучає середини бічних сторін трапеції, паралельна основам і дорівнює їх півсумі.</p>
+ <div class="formula">MN = (AD + BC) : 2</div>
+ <h3>Розв’язаний приклад</h3>
+ <p>AD = 16 см, BC = 10 см.<br>MN = (16 + 10) : 2 = <b>13 см.</b></p>
+ <p>Діагональ трапеції ділить середню лінію на відрізки, що дорівнюють половинам відповідних основ.</p></div>
+ <div class="card">✨ Ти вже ближче до вершини! Довіряй своїм знанням.</div>
+ <button onclick="go('game')">Готовий до турніру →</button>`;
+
+ if(page==='game'){
+ if(finished){showResult();return}
+ $('main').innerHTML=`
+ <div class="card"><h2>🛡️ Правила чесної гри</h2>
+ <p>15 завдань · 25 хвилин · 12 балів.</p>
+ <p>Після старту не повертайся до теорії та не залишай вкладку браузера.</p>
+ <div class="warning">Перший вихід: −1 бал.<br>Другий вихід: ще −2 бали.<br>Третій вихід: автоматична здача роботи.</div>
+ <p>Випадкове згортання вікна також може бути зафіксоване.</p>
+ <label>Прізвище та ім’я</label>
+ <input value="${esc(name)}" oninput="name=this.value" placeholder="Введи ім’я">
+ <label class="option"><input type="checkbox" id="agree">Погоджуюся з правилами чесної гри.</label>
+ <button onclick="begin()">Розпочати турнір · 25:00</button></div>`;
+ }
+
+ if(page==='rank')showRank();
+ window.scrollTo(0,0);
+}
+
+function begin(){
+ if(!name.trim()||!$('agree').checked){
+ alert('Введи ім’я та підтвердь правила.');return;
+ }
+ start=Date.now();
+ document.querySelectorAll('nav button').forEach(b=>b.disabled=true);
+ $('status').hidden=false;
+ $('main').innerHTML='<h2>✏️ Зимовий турнір</h2><p id="progress">Виконано 0 із 15</p><div class="track"><div class="bar" id="bar" style="width:0%"></div></div><p>Числові відповіді вводь без одиниць вимірювання.</p>'+qs.map((q,i)=>`
+ ${i===0?'<h2>І тур. Теоретична розминка</h2>':i===3?'<h2>ІІ тур. Практичні випробування</h2>':''}
+ <div class="card"><small>❄ ЗАВДАННЯ ${i+1} · ${q.w} БАЛА</small>
+ <h3>${q.q}</h3>${q.img||''}
+ ${q.o?q.o.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" onchange="answer(${i},0,'${j}')">${o}</label>`).join(''):
+ q.a.map((a,j)=>`<label>${q.f?q.f[j]:'Твоя відповідь'}</label><input oninput="answer(${i},${j},this.value)" placeholder="Введи відповідь">`).join('')}
+ ${i>=3&&!q.o&&i!==7?`<textarea rows="2" placeholder="Хід розв’язання" oninput="notes[${i}]=this.value"></textarea>`:''}
+ </div>`).join('')+'<button onclick="finish(\'Здано учнем\')">Здати роботу та отримати результат</button>';
+ timer=setInterval(tick,250);
+ tick();
+ window.scrollTo(0,0);
+}
+
+function answer(i,j,v){
+ if(finished)return;
+ answers[i+'-'+j]=v;
+ const n=qs.filter((q,k)=>q.a.every((a,l)=>norm(answers[k+'-'+l])!=='')).length;
+ $('progress').textContent='Виконано '+n+' із 15';
+ $('bar').style.width=n/15*100+'%';
+}
+
+function tick(){
+ if(finished)return;
+ let left=Math.max(0,1500-Math.floor((Date.now()-start)/1000));
+ $('clock').textContent=fmt(left);
+ if(left===0)finish('Час вичерпано');
+}
+
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden||!start||finished)return;
+ violations++;
+ penalty+=violations===1?1:violations===2?2:0;
+ $('penalty').textContent='Порушень: '+violations+' · Штраф: −'+penalty;
+ $('alert').innerHTML='<div class="warning">'+
+ (violations===1?'Перше попередження. Знято 1 бал.':
+ violations===2?'Друге попередження. Знято ще 2 бали.':'Третє порушення.')+'</div>';
+ if(violations>=3)finish('Третє порушення');
+});
+
+function finish(why){
+ if(!start||finished)return;
+ finished=true;
+ reason=why;
+ elapsed=Math.min(1500,Math.max(1,Math.ceil((Date.now()-start)/1000)));
+ clearInterval(timer);
+ $('status').hidden=true;
+ document.querySelectorAll('nav button').forEach(b=>b.disabled=false);
+ results.push({name,score:score(),time:elapsed,violations});
+ results.sort((a,b)=>b.score-a.score||a.time-b.time||a.violations-b.violations);
+ try{localStorage.setItem('winter8d',JSON.stringify(results))}catch(e){}
+ showResult();
+}
+
+function showResult(){
+ $('main').innerHTML=`
+ <div class="card" style="text-align:center">
+ <div style="font-size:60px">🏆</div>
+ <h2>Твій зимовий результат</h2>
+ <div style="font-size:60px;font-weight:bold">${score()} / 12</div>
+ <p>${esc(name)} · 8-Д</p>
+ <p>${score()>=10?'Ти підкорив математичну вершину!':'Кожен крок наближає тебе до успіху!'}</p></div>
+ <div class="card"><h2>Підсумок</h2>
+ <p>Бали за завдання: ${raw()}<br>
+ Порушень: ${violations}<br>
+ Штраф: −${penalty}<br>
+ Остаточний результат: ${score()}/12<br>
+ Час: ${fmt(elapsed)}<br>
+ Причина завершення: ${esc(reason)}</p></div>
+ <div class="card"><h2>Розбір завдань</h2>
+ ${qs.map((q,i)=>`<p style="border-bottom:1px solid #668eaf;padding-bottom:12px">
+ <b>№${i+1} · ${round(points(i))}/${q.w}</b><br>
+ Твоя відповідь: ${esc(q.a.map((a,j)=>actual(q,i,j)).join('; '))}<br>
+ Пояснення: ${q.e}</p>`).join('')}</div>
+ <div class="card"><h2>☃ Рефлексія</h2>
+ <p>Що вдалося? Що варто повторити?</p>
+ <textarea id="reflection" rows="3"></textarea>
+ <button onclick="saveReport()">Зберегти звіт для Classroom</button></div>
+ <button onclick="go('rank')">🏆 Переглянути ТОП-3</button>`;
+ window.scrollTo(0,0);
+}
+
+function saveReport(){
+ const text='ЗИМОВА ГЕОМЕТРІЯ — 8-Д\\n1 грудня 2026\\nУчень: '+name+
+ '\\nЧас: '+fmt(elapsed)+'\\nБали: '+raw()+'\\nПорушення: '+violations+
+ '\\nШтраф: '+penalty+'\\nОстаточна оцінка: '+score()+'/12\\nЗавершення: '+reason+
+ '\\n\\n'+qs.map((q,i)=>'№'+(i+1)+'. '+q.q+
+ '\\nВідповідь: '+q.a.map((a,j)=>actual(q,i,j)).join('; ')+
+ '\\nРозв’язання: '+(notes[i]||'—')+
+ '\\nБали: '+round(points(i))+'/'+q.w).join('\\n\\n')+
+ '\\n\\nРефлексія: '+($('reflection')?.value||'');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+text.replaceAll('\\n','\n')],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');
+ a.href=url;a.download='Зимова_геометрія_8-Д.txt';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function showRank(){
+ const place=(i,h,c,medal)=>`<div class="place">
+ <div style="font-size:38px">${medal}</div>
+ <p>${esc(results[i]?.name||'Місце вільне')}</p>
+ <div class="stand" style="height:${h}px;background:${c}">${i+1}</div>
+ <small>${results[i]?results[i].score+'/12 · '+fmt(results[i].time):'Очікуємо'}</small></div>`;
+ $('main').innerHTML=`
+ <h2 style="text-align:center">🏆 Зала слави 8-Д</h2>
+ <div class="podium">${place(1,110,'#ceddeb','🥈')}${place(0,155,'#f5d47b','🥇')}${place(2,80,'#d5a17b','🥉')}</div>
+ <div class="card"><h3>Турнірна таблиця</h3>
+ ${results.length?results.map((r,i)=>`<p>${i+1}. ${esc(r.name)} — ${r.score}/12 · ${fmt(r.time)}</p>`).join(''):'<p>Очікуємо перших учасників!</p>'}
+ <small>Рейтинг зберігається лише в цьому браузері. Для спільного рейтингу потрібна база даних.</small></div>
+ ${finished?'<button onclick="showResult()">Мій результат</button> <button onclick="location.reload()">Наступний учасник</button>':''}`;
+}
+go('home');
+</script>
+</body>
+</html>
