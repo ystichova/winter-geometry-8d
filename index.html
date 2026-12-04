@@ -50,7 +50,7 @@ small{color:#d3e8f8}
 <h1>Зимова геометрія</h1>
 <p>Математична подорож до вершини знань</p>
 <div class="stats">
-<div class="stat">⏱️ 25 хвилин</div>
+<div class="stat">⏱️ 30 хвилин</div>
 <div class="stat">❄️ 15 завдань</div>
 <div class="stat">🏆 12 балів</div>
 </div>
@@ -62,7 +62,7 @@ small{color:#d3e8f8}
 <button onclick="go('rank')">🏆 ТОП-3</button>
 </nav>
 <div id="status" hidden>
-<div>Залишилося часу: <span id="clock">25:00</span></div>
+<div>Залишилося часу: <span id="clock">30:00</span></div>
 <div id="penalty">Порушень: 0 · Штраф: 0</div>
 <div id="alert"></div>
 </div>
@@ -170,7 +170,7 @@ function go(page){
  <button onclick="go('theory')">📘 Повторити теорію</button>
  </div>
  <div class="card"><h2>Зимовий турнір</h2>
- <p>Три теоретичні запитання, дванадцять основних завдань та 25 хвилин на роботу.</p>
+ <p>Три теоретичні запитання, дванадцять основних завдань та 30 хвилин на роботу.</p>
  <button onclick="go('game')">До змагання →</button></div>
  <button onclick="toggleSnow()">❄ Увімкнути / вимкнути снігопад</button>`;
 
@@ -205,14 +205,14 @@ function go(page){
  if(finished){showResult();return}
  $('main').innerHTML=`
  <div class="card"><h2>🛡️ Правила чесної гри</h2>
- <p>15 завдань · 25 хвилин · 12 балів.</p>
+ <p>15 завдань · 30 хвилин · 12 балів.</p>
  <p>Після старту не повертайся до теорії та не залишай вкладку браузера.</p>
  <div class="warning">Перший вихід: −1 бал.<br>Другий вихід: ще −2 бали.<br>Третій вихід: автоматична здача роботи.</div>
  <p>Випадкове згортання вікна також може бути зафіксоване.</p>
  <label>Прізвище та ім’я</label>
  <input id="student" value="${esc(studentName)}" oninput="studentName=this.value" placeholder="Введи ім’я">
  <label class="option"><input type="checkbox" id="agree">Погоджуюся з правилами чесної гри.</label>
- <button onclick="begin()">Розпочати турнір · 25:00</button></div>`;
+ <button onclick="begin()">Розпочати турнір · 30:00</button></div>`;
  }
 
  if(page==='rank')showRank();
@@ -250,7 +250,7 @@ function answer(i,j,v){
 
 function tick(){
  if(finished)return;
- let left=Math.max(0,1500-Math.floor((Date.now()-start)/1000));
+ let left=Math.max(0,1800-Math.floor((Date.now()-start)/1000));
  $('clock').textContent=fmt(left);
  if(left===0)finish('Час вичерпано');
 }
@@ -270,7 +270,7 @@ function finish(why){
  if(!start||finished)return;
  finished=true;
  reason=why;
- elapsed=Math.min(1500,Math.max(1,Math.ceil((Date.now()-start)/1000)));
+ elapsed=Math.min(1800,Math.max(1,Math.ceil((Date.now()-start)/1000)));
  clearInterval(timer);
  $('status').hidden=true;
  document.querySelectorAll('nav button').forEach(b=>b.disabled=false);
