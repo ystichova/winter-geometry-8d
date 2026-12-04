@@ -29,9 +29,10 @@ svg{display:block;width:100%;max-height:230px;margin:20px auto}
 #status{position:sticky;top:0;z-index:20;background:#081b32;padding:14px;text-align:center;border-bottom:1px solid #80b6d8}
 #clock{font-size:32px;font-weight:bold;font-variant-numeric:tabular-nums}
 .warning{background:#673821;border:1px solid #ffcf91;padding:15px;border-radius:10px;margin:10px 0}
-.snow{position:fixed;top:-40px;pointer-events:none;z-index:0;animation:fall linear infinite;color:white}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#snow[hidden]{display:none}
+.snow{position:absolute;top:-40px;pointer-events:none;animation:fall linear infinite;color:white}
 @keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.snow{display:none}}
 header,nav,main,footer{position:relative;z-index:1}
 footer{text-align:center;padding:30px;color:#d4edff}
 .track{background:#456781;height:10px;border-radius:10px;overflow:hidden}
@@ -43,7 +44,7 @@ small{color:#d3e8f8}
 </style>
 </head>
 <body>
-<div id="snow"></div>
+<div id="snow" aria-hidden="true"></div>
 <header>
 <div>❄ 1 ГРУДНЯ 2026 · 8-Д КЛАС ❄</div>
 <div style="font-size:60px">🏔️</div>
@@ -70,6 +71,7 @@ small{color:#d3e8f8}
 <footer>❄ Знання зігрівають навіть у найхолодніші дні! ❄</footer>
 <script>
 const $=id=>document.getElementById(id);
+$('snow').hidden=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 for(let i=0;i<65;i++){
  let s=document.createElement('span');
@@ -84,7 +86,13 @@ for(let i=0;i<65;i++){
 }
 
 function toggleSnow(){
- $('snow').hidden=!$('snow').hidden;
+ const layer=$('snow');
+ layer.hidden=!layer.hidden;
+ const button=$('snow-toggle');
+ if(button){
+  button.textContent=layer.hidden?'❄ Увімкнути снігопад':'❄ Вимкнути снігопад';
+  button.setAttribute('aria-pressed',String(!layer.hidden));
+ }
 }
 
 const triangle=`<svg viewBox="0 0 320 190">
@@ -172,7 +180,7 @@ function go(page){
  <div class="card"><h2>Зимовий турнір</h2>
  <p>Три теоретичні запитання, дванадцять основних завдань та 30 хвилин на роботу.</p>
  <button onclick="go('game')">До змагання →</button></div>
- <button onclick="toggleSnow()">❄ Увімкнути / вимкнути снігопад</button>`;
+ <button id="snow-toggle" onclick="toggleSnow()" aria-controls="snow" aria-pressed="${!$('snow').hidden}">${$('snow').hidden?'❄ Увімкнути снігопад':'❄ Вимкнути снігопад'}</button>`;
 
  if(page==='theory')$('main').innerHTML=`
  <h2>📘 Зимова школа знань</h2>
