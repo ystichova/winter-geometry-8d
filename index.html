@@ -145,7 +145,7 @@ const qs=[
 {q:'Сторони трикутника відносяться як 2 : 3 : 3. Периметр трикутника, утвореного середніми лініями, становить 80 см. Знайди найменшу сторону початкового трикутника.',a:['40'],w:.5,e:'80 · 2 = 160; 160 : 8 = 20; 20 · 2 = 40 см.'}
 ];
 
-let name='',answers={},notes={},start=0,finished=false,
+let studentName='',answers={},notes={},start=0,finished=false,
  violations=0,penalty=0,elapsed=0,timer,reason='';
 let results=[];
 try{results=JSON.parse(localStorage.getItem('winter8d')||'[]')}catch(e){}
@@ -165,7 +165,7 @@ function go(page){
  <div class="card"><h2>❄ Вітаю, 8-Д!</h2>
  <p>Перший день зими — час нових відкриттів! Кожна розв’язана задача — маленька перемога. Вір у себе!</p>
  <label>Прізвище та ім’я</label>
- <input id="student" placeholder="Введи своє ім’я" value="${esc(name)}" oninput="name=this.value" ${finished?'disabled':''}>
+ <input id="student" placeholder="Введи своє ім’я" value="${esc(studentName)}" oninput="studentName=this.value" ${finished?'disabled':''}>
  <p>Клас: 8-Д</p>
  <button onclick="go('theory')">📘 Повторити теорію</button>
  </div>
@@ -210,7 +210,7 @@ function go(page){
  <div class="warning">Перший вихід: −1 бал.<br>Другий вихід: ще −2 бали.<br>Третій вихід: автоматична здача роботи.</div>
  <p>Випадкове згортання вікна також може бути зафіксоване.</p>
  <label>Прізвище та ім’я</label>
- <input value="${esc(name)}" oninput="name=this.value" placeholder="Введи ім’я">
+ <input id="student" value="${esc(studentName)}" oninput="studentName=this.value" placeholder="Введи ім’я">
  <label class="option"><input type="checkbox" id="agree">Погоджуюся з правилами чесної гри.</label>
  <button onclick="begin()">Розпочати турнір · 25:00</button></div>`;
  }
@@ -220,7 +220,8 @@ function go(page){
 }
 
 function begin(){
- if(!name.trim()||!$('agree').checked){
+ studentName=$('student').value.trim();
+ if(!studentName||!$('agree').checked){
  alert('Введи ім’я та підтвердь правила.');return;
  }
  start=Date.now();
@@ -273,7 +274,7 @@ function finish(why){
  clearInterval(timer);
  $('status').hidden=true;
  document.querySelectorAll('nav button').forEach(b=>b.disabled=false);
- results.push({name,score:score(),time:elapsed,violations});
+ results.push({name:studentName,score:score(),time:elapsed,violations});
  results.sort((a,b)=>b.score-a.score||a.time-b.time||a.violations-b.violations);
  try{localStorage.setItem('winter8d',JSON.stringify(results))}catch(e){}
  showResult();
@@ -285,7 +286,7 @@ function showResult(){
  <div style="font-size:60px">🏆</div>
  <h2>Твій зимовий результат</h2>
  <div style="font-size:60px;font-weight:bold">${score()} / 12</div>
- <p>${esc(name)} · 8-Д</p>
+ <p>${esc(studentName)} · 8-Д</p>
  <p>${score()>=10?'Ти підкорив математичну вершину!':'Кожен крок наближає тебе до успіху!'}</p></div>
  <div class="card"><h2>Підсумок</h2>
  <p>Бали за завдання: ${raw()}<br>
@@ -308,7 +309,7 @@ function showResult(){
 }
 
 function saveReport(){
- const text='ЗИМОВА ГЕОМЕТРІЯ — 8-Д\\n1 грудня 2026\\nУчень: '+name+
+ const text='ЗИМОВА ГЕОМЕТРІЯ — 8-Д\\n1 грудня 2026\\nУчень: '+studentName+
  '\\nЧас: '+fmt(elapsed)+'\\nБали: '+raw()+'\\nПорушення: '+violations+
  '\\nШтраф: '+penalty+'\\nОстаточна оцінка: '+score()+'/12\\nЗавершення: '+reason+
  '\\n\\n'+qs.map((q,i)=>'№'+(i+1)+'. '+q.q+
