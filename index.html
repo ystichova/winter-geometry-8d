@@ -71,7 +71,6 @@ small{color:#d3e8f8}
 <footer>❄ Знання зігрівають навіть у найхолодніші дні! ❄</footer>
 <script>
 const $=id=>document.getElementById(id);
-$('snow').hidden=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 for(let i=0;i<65;i++){
  let s=document.createElement('span');
@@ -83,16 +82,6 @@ for(let i=0;i<65;i++){
  s.style.animationDuration=7+Math.random()*13+'s';
  s.style.animationDelay=-Math.random()*20+'s';
  $('snow').append(s);
-}
-
-function toggleSnow(){
- const layer=$('snow');
- layer.hidden=!layer.hidden;
- const button=$('snow-toggle');
- if(button){
-  button.textContent=layer.hidden?'❄ Увімкнути снігопад':'❄ Вимкнути снігопад';
-  button.setAttribute('aria-pressed',String(!layer.hidden));
- }
 }
 
 const triangle=`<svg viewBox="0 0 320 190">
@@ -180,7 +169,7 @@ function go(page){
  <div class="card"><h2>Зимовий турнір</h2>
  <p>Три теоретичні запитання, дванадцять основних завдань та 30 хвилин на роботу.</p>
  <button onclick="go('game')">До змагання →</button></div>
- <button id="snow-toggle" onclick="toggleSnow()" aria-controls="snow" aria-pressed="${!$('snow').hidden}">${$('snow').hidden?'❄ Увімкнути снігопад':'❄ Вимкнути снігопад'}</button>`;
+`;
 
  if(page==='theory')$('main').innerHTML=`
  <h2>📘 Зимова школа знань</h2>
